@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desserts Menu</title>
+    <style>
+        :root {
+            --cream: #FBF3EA;
+            --card-bg: #ffffff;
+            --accent: #D2622A;
+            --accent-dark: #B8501F;
+            --text-dark: #1F1B18;
+            --text-muted: #8A7F78;
+            --border-soft: #EFE6DC;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--cream);
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-dark);
+            padding: 32px 24px 64px;
+        }
+
+        .page {
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        h1.title {
+            font-size: 2.6rem;
+            font-weight: 800;
+            margin-bottom: 28px;
+            letter-spacing: -0.5px;
+        }
+
+        .layout {
+            display: flex;
+            align-items: flex-start;
+            gap: 28px;
+        }
+
+        /* ---------------- PRODUCT GRID ---------------- */
+        .products {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            flex: 1;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: border-color .2s ease, transform .2s ease;
+        }
+
+        .card.active {
+            border-color: var(--accent);
+        }
+
+        .card-image {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1/1;
+            background: #eee;
+            overflow: hidden;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .btn-add {
+            position: absolute;
+            left: 14px;
+            bottom: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, .12);
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, .16);
+        }
+
+        .btn-add svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .qty-control {
+            position: absolute;
+            left: 14px;
+            bottom: 14px;
+            right: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--accent);
+            border-radius: 999px;
+            padding: 6px 8px;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .qty-control button {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, .18);
+            color: #fff;
+            font-size: 1.1rem;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .15s ease;
+        }
+
+        .qty-control button:hover {
+            background: rgba(255, 255, 255, .3);
+        }
+
+        .qty-control .qty-num {
+            font-size: .95rem;
+        }
+
+        .card-info {
+            padding: 14px 16px 18px;
+        }
+
+        .card-info .cat {
+            display: block;
+            font-size: .8rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .card-info .name {
+            font-size: 1.02rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .card-info .price {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: .98rem;
+        }
+
+        /* ---------------- CART ---------------- */
+        .cart {
+            width: 340px;
+            flex-shrink: 0;
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 24px;
+            position: sticky;
+            top: 24px;
+        }
+
+        .cart h2 {
+            color: var(--accent);
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .cart-item:first-of-type {
+            padding-top: 0;
+        }
+
+        .cart-item .info .name {
+            font-weight: 700;
+            font-size: .95rem;
+            margin-bottom: 4px;
+        }
+
+        .cart-item .info .qty-price {
+            font-size: .86rem;
+            color: var(--text-muted);
+        }
+
+        .cart-item .info .qty-price .qty {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .cart-item .info .qty-price .line-total {
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .cart-item .remove {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid var(--border-soft);
+            background: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .85rem;
+            transition: background .15s ease, color .15s ease;
+        }
+
+        .cart-item .remove:hover {
+            background: #fbeee6;
+            color: var(--accent);
+        }
+
+        .cart-empty {
+            color: var(--text-muted);
+            font-size: .9rem;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0 14px;
+        }
+
+        .order-total .label {
+            color: var(--text-muted);
+            font-size: .95rem;
+        }
+
+        .order-total .amount {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .eco-note {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #F2F7EE;
+            color: #3E6B3A;
+            font-size: .85rem;
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .eco-note strong {
+            font-weight: 700;
+        }
+
+        .btn-confirm {
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 15px;
+            border-radius: 999px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .15s ease, transform .15s ease;
+        }
+
+        .btn-confirm:hover {
+            background: var(--accent-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-confirm:disabled {
+            background: #e8ddd3;
+            color: #b3a89c;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ---------------- MOBILE ---------------- */
+        @media (max-width: 860px) {
+            body {
+                padding: 20px 16px 48px;
+            }
+
+            h1.title {
+                font-size: 2rem;
+                margin-bottom: 20px;
+            }
+
+            .layout {
+                flex-direction: column;
+            }
+
+            .products {
+                grid-template-columns: 1fr;
+                gap: 0;
+                width: 100%;
+            }
+
+            .card {
+                border-radius: 0;
+                border: none;
+                border-bottom: 1px solid var(--border-soft);
+                background: transparent;
+            }
+
+            .card.active {
+                border-color: transparent;
+            }
+
+            .card-image {
+                aspect-ratio: 16/10;
+                border-radius: 16px;
+                border: 2px solid transparent;
+            }
+
+            .card.active .card-image {
+                border-color: var(--accent);
+            }
+
+            .card-info {
+                padding: 14px 4px 22px;
+            }
+
+            .cart {
+                width: 100%;
+                position: static;
+                border-radius: 18px;
+                margin-top: 8px;
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <h1 class="title">Desserts</h1>
+
+        <div class="layout">
+            <!-- PRODUCT GRID -->
+            <div class="products" id="products">
+
+                <div class="card" data-id="waffle" data-name="Waffle with Berries" data-price="6.50" data-cat="Waffle">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=600&q=80&auto=format&fit=crop"
+                            alt="Waffle with Berries">
+                        <button class="btn-add">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="9" cy="21" r="1" />
+                                <circle cx="20" cy="21" r="1" />
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                            </svg>
+                            Add to Cart
+                        </button>
+                    </div>
+                    <div class="card-info">
+                        <span class="cat">Waffle</span>
+                        <div class="name">Waffle with Berries</div>
+                        <div class="price">$6.50</div>
+                    </div>
+                </div>
+
+                <div class="card" data-id="creme" data-name="Vanilla Bean Crème Brûlée" data-price="7.00"
+                    data-cat="Crème Brûlée">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1779094543236-6c64b71ae14e?w=600&q=80&auto=format&fit=crop"
+                            alt="Vanilla Bean Crème Brûlée">
+                    </div>
+                    <div class="card-info">
+                        <span class="cat">Crème Brûlée</span>
+                        <div class="name">Vanilla Bean Crème Brûlée</div>
+                        <div class="price">$7.00</div>
+                    </div>
+                </div>
+
+                <div class="card" data-id="macaron" data-name="Macaron Mix of Five" data-price="8.00"
+                    data-cat="Macaron">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1558326567-98ae2405596b?w=600&q=80&auto=format&fit=crop"
+                            alt="Macaron Mix of Five">
+                        <button class="btn-add">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="9" cy="21" r="1" />
+                                <circle cx="20" cy="21" r="1" />
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                            </svg>
+                            Add to Cart
+                        </button>
+                    </div>
+                    <div class="card-info">
+                        <span class="cat">Macaron</span>
+                        <div class="name">Macaron Mix of Five</div>
+                        <div class="price">$8.00</div>
+                    </div>
+                </div>
+
+                <div class="card" data-id="tiramisu" data-name="Classic Tiramisu" data-price="5.50" data-cat="Tiramisu">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=600&q=80&auto=format&fit=crop"
+                            alt="Classic Tiramisu">
+                    </div>
+                    <div class="card-info">
+                        <span class="cat">Tiramisu</span>
+                        <div class="name">Classic Tiramisu</div>
+                        <div class="price">$5.50</div>
+                    </div>
+                </div>
+
+                <div class="card" data-id="baklava" data-name="Pistachio Baklava" data-price="4.00" data-cat="Baklava">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1594981449006-3bb015dd305a?w=600&q=80&auto=format&fit=crop"
+                            alt="Pistachio Baklava">
+                        <button class="btn-add">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="9" cy="21" r="1" />
+                                <circle cx="20" cy="21" r="1" />
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                            </svg>
+                            Add to Cart
+                        </button>
+                    </div>
+                    <div class="card-info">
+                        <span class="cat">Baklava</span>
+                        <div class="name">Pistachio Baklava</div>
+                        <div class="price">$4.00</div>
+                    </div>
+                </div>
+
+                <div class="card" data-id="pie" data-name="Lemon Meringue Pie" data-price="5.00" data-cat="Pie">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=600&q=80&auto=format&fit=crop"
+                            alt="Lemon Meringue Pie">
+                        <button class="btn-add">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="9" cy="21" r="1" />
+                                <circle cx="20" cy="21" r="1" />
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                            </svg>
+                            Add to Cart
+                        </button>
+                    </div>
+                    <div class="card-info">
+                        <span class="cat">Pie</span>
+                        <div class="name">Lemon Meringue Pie</div>
+                        <div class="price">$5.00</div>
+                    </div>
+                </div>
+
+                <div class="card" data-id="redvelvet" data-name="Red Velvet Cake" data-price="4.50" data-cat="Cake">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1714949134591-d6f2c581b20d?w=600&q=80&auto=format&fit=crop"
+                            alt="Red Velvet Cake">
+                        <button class="btn-add">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="9" cy="21" r="1" />
+                                <circle cx="20" cy="21" r="1" />
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                            </svg>
+                            Add to Cart
+                        </button>
+                    </div>
+                    <div class="card-info">
+                        <span class="cat">Cake</span>
+                        <div class="name">Red Velvet Cake</div>
+                        <div class="price">$4.50</div>
+                    </div>
+                </div>
+
+                <div class="card" data-id="brownie" data-name="Salted Caramel Brownie" data-price="5.50"
+                    data-cat="Brownie">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1654796605330-8a1248a2cb07?w=600&q=80&auto=format&fit=crop"
+                            alt="Salted Caramel Brownie">
+                        <button class="btn-add">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="9" cy="21" r="1" />
+                                <circle cx="20" cy="21" r="1" />
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                            </svg>
+                            Add to Cart
+                        </button>
+                    </div>
+                    <div class="card-info">
+                        <span class="cat">Brownie</span>
+                        <div class="name">Salted Caramel Brownie</div>
+                        <div class="price">$5.50</div>
+                    </div>
+                </div>
+
+                <div class="card" data-id="pannacotta" data-name="Vanilla Panna Cotta" data-price="6.50"
+                    data-cat="Panna Cotta">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80&auto=format&fit=crop"
+                            alt="Vanilla Panna Cotta">
+                    </div>
+                    <div class="card-info">
+                        <span class="cat">Panna Cotta</span>
+                        <div class="name">Vanilla Panna Cotta</div>
+                        <div class="price">$6.50</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- CART -->
+            <div class="cart">
+                <h2 id="cartTitle">Your Cart (0)</h2>
+                <div id="cartItems"></div>
+
+                <div class="order-total">
+                    <span class="label">Order Total</span>
+                    <span class="amount" id="orderTotal">$0.00</span>
+                </div>
+
+                <div class="eco-note">
+                    🌱 <span>This is a <strong>carbon-neutral</strong> delivery</span>
+                </div>
+
+                <button class="btn-confirm" id="confirmBtn" disabled>Confirm Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cart = {}; // id -> {name, price, qty}
+
+        const initialQty = { creme: 4, tiramisu: 1, pannacotta: 2 };
+
+        const cartItemsEl = document.getElementById('cartItems');
+        const cartTitleEl = document.getElementById('cartTitle');
+        const orderTotalEl = document.getElementById('orderTotal');
+        const confirmBtn = document.getElementById('confirmBtn');
+
+        function currency(n) { return '$' + n.toFixed(2); }
+
+        function renderCart() {
+            const ids = Object.keys(cart).filter(id => cart[id].qty > 0);
+            const totalCount = ids.reduce((s, id) => s + cart[id].qty, 0);
+            cartTitleEl.textContent = `Your Cart (${totalCount})`;
+
+            if (ids.length === 0) {
+                cartItemsEl.innerHTML = '<div class="cart-empty">Your cart is empty. Add a dessert to get started.</div>';
+                orderTotalEl.textContent = currency(0);
+                confirmBtn.disabled = true;
+                return;
+            }
+
+            confirmBtn.disabled = false;
+            let total = 0;
+            cartItemsEl.innerHTML = ids.map(id => {
+                const item = cart[id];
+                const lineTotal = item.price * item.qty;
+                total += lineTotal;
+                return `
+        <div class="cart-item">
+          <div class="info">
+            <div class="name">${item.name}</div>
+            <div class="qty-price">
+              <span class="qty">${item.qty}x</span> @ ${currency(item.price)}
+              <span class="line-total"> ${currency(lineTotal)}</span>
+            </div>
+          </div>
+          <button class="remove" data-remove="${id}">✕</button>
+        </div>
+      `;
+            }).join('');
+
+            orderTotalEl.textContent = currency(total);
+
+            cartItemsEl.querySelectorAll('[data-remove]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-remove');
+                    cart[id].qty = 0;
+                    syncCardUI(id);
+                    renderCart();
+                });
+            });
+        }
+
+        function syncCardUI(id) {
+            const card = document.querySelector(`.card[data-id="${id}"]`);
+            const imageBox = card.querySelector('.card-image');
+            const qty = cart[id] ? cart[id].qty : 0;
+            const existingBtn = imageBox.querySelector('.btn-add');
+            const existingQty = imageBox.querySelector('.qty-control');
+
+            if (qty > 0) {
+                card.classList.add('active');
+                if (existingBtn) existingBtn.remove();
+                if (!existingQty) {
+                    const div = document.createElement('div');
+                    div.className = 'qty-control';
+                    div.innerHTML = `
+          <button class="minus">−</button>
+          <span class="qty-num">${qty}</span>
+          <button class="plus">+</button>
+        `;
+                    imageBox.appendChild(div);
+                    div.querySelector('.minus').addEventListener('click', () => changeQty(id, -1));
+                    div.querySelector('.plus').addEventListener('click', () => changeQty(id, 1));
+                } else {
+                    existingQty.querySelector('.qty-num').textContent = qty;
+                }
+            } else {
+                card.classList.remove('active');
+                if (existingQty) existingQty.remove();
+                if (!existingBtn) {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-add';
+                    btn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Add to Cart
+        `;
+                    imageBox.appendChild(btn);
+                    btn.addEventListener('click', () => changeQty(id, 1));
+                }
+            }
+        }
+
+        function changeQty(id, delta) {
+            const card = document.querySelector(`.card[data-id="${id}"]`);
+            const name = card.getAttribute('data-name');
+            const price = parseFloat(card.getAttribute('data-price'));
+
+            if (!cart[id]) cart[id] = { name, price, qty: 0 };
+            cart[id].qty = Math.max(0, cart[id].qty + delta);
+
+            syncCardUI(id);
+            renderCart();
+        }
+
+        document.querySelectorAll('.card').forEach(card => {
+            const id = card.getAttribute('data-id');
+            const btn = card.querySelector('.btn-add');
+            if (btn) btn.addEventListener('click', () => changeQty(id, 1));
+        });
+
+        // seed initial quantities to match the reference design
+        Object.keys(initialQty).forEach(id => {
+            const card = document.querySelector(`.card[data-id="${id}"]`);
+            const name = card.getAttribute('data-name');
+            const price = parseFloat(card.getAttribute('data-price'));
+            cart[id] = { name, price, qty: initialQty[id] };
+            syncCardUI(id);
+        });
+
+        confirmBtn.addEventListener('click', () => {
+            alert('Order confirmed! Thank you 🍰');
+        });
+
+        renderCart();
+    </script>
+</body>
+
+</html>
